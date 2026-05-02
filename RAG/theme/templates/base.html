@@ -1,0 +1,313 @@
+{% load static tailwind_tags %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nutrition AI Agent</title>
+  {% tailwind_css %}
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'DM Sans', sans-serif; }
+    h1, h2, .syne { font-family: 'Syne', sans-serif; }
+
+    .dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: #8b949e;
+      animation: bounce 1.2s infinite;
+    }
+    .dot:nth-child(2) { animation-delay: 0.2s; }
+    .dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes bounce {
+      0%, 60%, 100% { transform: translateY(0); }
+      30% { transform: translateY(-5px); }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up { animation: fadeUp 0.2s ease; }
+
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #30363d; border-radius: 4px; }
+  </style>
+</head>
+
+<body class="bg-[#0d1117] text-[#e6edf3] h-screen flex flex-col overflow-hidden">
+
+  <header class="bg-[#161b22] border-b border-[#30363d] px-6 py-3 flex items-center gap-3 shrink-0">
+    <div class="w-9 h-9 bg-[#3fb950] rounded-xl flex items-center justify-center text-lg">🥗</div>
+    <h1 class="syne text-lg font-bold tracking-tight">Nutrition AI Agent</h1>
+    <span class="ml-auto bg-[#1a4a24] text-[#3fb950] text-xs font-semibold px-3 py-1 rounded-full border border-[#3fb950]">
+      ● LIVE
+    </span>
+  </header>
+
+  <div class="flex flex-1 overflow-hidden">
+
+    <aside class="w-60 bg-[#161b22] border-r border-[#30363d] px-4 py-5 flex flex-col gap-2 shrink-0 overflow-y-auto">
+
+      <p class="syne text-[11px] font-bold text-[#8b949e] uppercase tracking-widest mb-1">Quick Actions</p>
+
+      <button onclick="sendQuick('Analyze my meal')"
+        class="flex items-center gap-2 px-3 py-2 rounded-lg border border-transparent text-[#8b949e] text-sm hover:bg-[#21262d] hover:border-[#30363d] hover:text-[#e6edf3] transition-all text-left">
+        <span>🍽️</span> Analyze Meal
+      </button>
+
+      <button onclick="sendQuick('Find nearby healthy restaurants')"
+        class="flex items-center gap-2 px-3 py-2 rounded-lg border border-transparent text-[#8b949e] text-sm hover:bg-[#21262d] hover:border-[#30363d] hover:text-[#e6edf3] transition-all text-left">
+        <span>🔍</span> Find Restaurants
+      </button>
+
+      <button onclick="sendQuick('Store my meal data')"
+        class="flex items-center gap-2 px-3 py-2 rounded-lg border border-transparent text-[#8b949e] text-sm hover:bg-[#21262d] hover:border-[#30363d] hover:text-[#e6edf3] transition-all text-left">
+        <span>💾</span> Save Meal
+      </button>
+
+      <button onclick="sendQuick('Give me nutrition tips')"
+        class="flex items-center gap-2 px-3 py-2 rounded-lg border border-transparent text-[#8b949e] text-sm hover:bg-[#21262d] hover:border-[#30363d] hover:text-[#e6edf3] transition-all text-left">
+        <span>💡</span> Nutrition Tips
+      </button>
+
+      <p class="syne text-[11px] font-bold text-[#8b949e] uppercase tracking-widest mt-4 mb-1">Session</p>
+
+      <button onclick="clearHistory()"
+        class="flex items-center gap-2 px-3 py-2 rounded-lg border border-transparent text-[#8b949e] text-sm hover:bg-[#21262d] hover:border-[#30363d] hover:text-[#e6edf3] transition-all text-left">
+        <span>🗑️</span> Clear History
+      </button>
+
+      <div class="mt-auto pt-4 border-t border-[#30363d]">
+        <p class="syne text-[11px] font-bold text-[#8b949e] uppercase tracking-widest mb-2">Your Name</p>
+        <input type="text" id="userName" value="User" placeholder="Enter your name"
+          class="w-full px-3 py-2 bg-[#21262d] border border-[#30363d] rounded-lg text-[#e6edf3] text-sm focus:outline-none focus:border-[#3fb950]">
+      </div>
+
+    </aside>
+
+    <div class="flex flex-1 flex-col overflow-hidden">
+
+      <div id="messages" class="flex-1 overflow-y-auto p-6 flex flex-col gap-4">
+
+        <div id="welcome" class="flex flex-col items-center justify-center h-full gap-3 text-[#8b949e]">
+          <div class="text-5xl">🥗</div>
+          <h2 class="syne text-2xl text-[#e6edf3]">Nutrition AI Agent</h2>
+          <p class="text-sm text-center max-w-sm leading-relaxed">
+            Describe your meal, upload a food photo, or ask about nutrition. I'll analyze and guide you!
+          </p>
+          <div class="flex flex-wrap gap-2 justify-center mt-2">
+            <div onclick="sendQuick('I had rice with grilled chicken and salad for lunch')"
+              class="px-4 py-2 bg-[#21262d] border border-[#30363d] rounded-full text-xs cursor-pointer hover:border-[#3fb950] hover:text-[#e6edf3] transition-all">
+              🍚 Rice & Chicken
+            </div>
+            <div onclick="sendQuick('Is pizza healthy?')"
+              class="px-4 py-2 bg-[#21262d] border border-[#30363d] rounded-full text-xs cursor-pointer hover:border-[#3fb950] hover:text-[#e6edf3] transition-all">
+              🍕 Is pizza healthy?
+            </div>
+            <div onclick="sendQuick('Find healthy restaurants near me')"
+              class="px-4 py-2 bg-[#21262d] border border-[#30363d] rounded-full text-xs cursor-pointer hover:border-[#3fb950] hover:text-[#e6edf3] transition-all">
+              📍 Nearby food
+            </div>
+            <div onclick="sendQuick('What are good protein sources?')"
+              class="px-4 py-2 bg-[#21262d] border border-[#30363d] rounded-full text-xs cursor-pointer hover:border-[#3fb950] hover:text-[#e6edf3] transition-all">
+              💪 Protein foods
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="px-6 py-4 bg-[#161b22] border-t border-[#30363d] shrink-0">
+        <div class="flex gap-3 items-end">
+
+          <div class="flex-1 bg-[#21262d] border border-[#30363d] rounded-xl overflow-hidden focus-within:border-[#3fb950] transition-colors">
+            <textarea
+              id="messageInput"
+              placeholder="Describe your meal or ask about nutrition..."
+              rows="1"
+              onkeydown="handleKey(event)"
+              oninput="autoResize(this)"
+              class="w-full bg-transparent border-none px-4 py-3 text-[#e6edf3] text-sm resize-none max-h-28 overflow-y-auto focus:outline-none"
+            ></textarea>
+
+            <div id="imagePreview" class="hidden px-4 py-2 border-t border-[#30363d] flex items-center gap-2 text-xs text-[#3fb950]">
+              📎 Image attached
+              <button onclick="removeImage()" class="ml-1 text-[#f78166] bg-transparent border-none cursor-pointer text-sm">✕</button>
+            </div>
+          </div>
+
+          <input type="file" id="imageInput" accept="image/*" class="hidden" onchange="handleImage(event)">
+
+          <button onclick="document.getElementById('imageInput').click()"
+            class="p-3 bg-[#21262d] border border-[#30363d] rounded-xl text-[#8b949e] hover:border-[#3fb950] hover:text-[#3fb950] transition-all">
+            📷
+          </button>
+
+          <button id="sendBtn" onclick="sendMessage()"
+            class="px-5 py-3 bg-[#3fb950] text-black font-semibold rounded-xl hover:bg-[#4ec96a] disabled:bg-[#21262d] disabled:text-[#8b949e] disabled:cursor-not-allowed transition-all">
+            Send ↑
+          </button>
+
+        </div>
+
+        <p class="text-[11px] text-[#8b949e] text-center mt-2">
+          ⚠️ Not medical or dietary advice. Consult a qualified professional.
+        </p>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    let threadId = 'thread_' + Date.now();
+    let imageBase64 = '';
+    let isLoading = false;
+
+    function autoResize(el) {
+      el.style.height = 'auto';
+      el.style.height = Math.min(el.scrollHeight, 112) + 'px';
+    }
+
+    function handleKey(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    }
+
+    function handleImage(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        imageBase64 = e.target.result.split(',')[1];
+        document.getElementById('imagePreview').classList.remove('hidden');
+        document.getElementById('imagePreview').classList.add('flex');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeImage() {
+      imageBase64 = '';
+      document.getElementById('imageInput').value = '';
+      document.getElementById('imagePreview').classList.add('hidden');
+      document.getElementById('imagePreview').classList.remove('flex');
+    }
+
+    function sendQuick(text) {
+      document.getElementById('messageInput').value = text;
+      sendMessage();
+    }
+
+    function addMessage(role, text) {
+      document.getElementById('welcome').style.display = 'none';
+      const msgs = document.getElementById('messages');
+      const div = document.createElement('div');
+
+      if (role === 'user') {
+        div.className = 'flex gap-2 max-w-[80%] self-end flex-row-reverse fade-up';
+        div.innerHTML = `
+          <div class="w-8 h-8 rounded-lg bg-[#1f3a5f] flex items-center justify-center text-base shrink-0">👤</div>
+          <div class="px-4 py-3 rounded-xl text-sm leading-relaxed bg-[#1f3a5f] border border-[#2d4a6b] whitespace-pre-wrap">${text}</div>
+        `;
+      } else {
+        div.className = 'flex gap-2 max-w-[80%] self-start fade-up';
+        div.innerHTML = `
+          <div class="w-8 h-8 rounded-lg bg-[#1a4a24] flex items-center justify-center text-base shrink-0">🥗</div>
+          <div class="px-4 py-3 rounded-xl text-sm leading-relaxed bg-[#1a2332] border border-[#30363d] whitespace-pre-wrap">${text}</div>
+        `;
+      }
+
+      msgs.appendChild(div);
+      msgs.scrollTop = msgs.scrollHeight;
+    }
+
+    function addTyping() {
+      const msgs = document.getElementById('messages');
+      const div = document.createElement('div');
+      div.className = 'flex gap-2 self-start fade-up';
+      div.id = 'typing';
+      div.innerHTML = `
+        <div class="w-8 h-8 rounded-lg bg-[#1a4a24] flex items-center justify-center text-base shrink-0">🥗</div>
+        <div class="px-4 py-3 rounded-xl bg-[#1a2332] border border-[#30363d] flex gap-1 items-center">
+          <div class="dot"></div>
+          <div class="dot"></div>
+          <div class="dot"></div>
+        </div>
+      `;
+      msgs.appendChild(div);
+      msgs.scrollTop = msgs.scrollHeight;
+    }
+
+    function removeTyping() {
+      const t = document.getElementById('typing');
+      if (t) t.remove();
+    }
+
+    async function sendMessage() {
+      if (isLoading) return;
+      const input = document.getElementById('messageInput');
+      const message = input.value.trim();
+      if (!message) return;
+
+      const userName = document.getElementById('userName').value || 'User';
+      addMessage('user', message);
+      input.value = '';
+      input.style.height = 'auto';
+      addTyping();
+      isLoading = true;
+      document.getElementById('sendBtn').disabled = true;
+
+      try {
+        const response = await fetch('/api/chat/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            message,
+            image_base64: imageBase64,
+            thread_id: threadId,
+            user_name: userName
+          })
+        });
+
+        const data = await response.json();
+        removeTyping();
+        addMessage('ai', data.error ? '❌ ' + data.error : data.response);
+
+      } catch (err) {
+        removeTyping();
+        addMessage('ai', '❌ Connection error. Is Django running?');
+      }
+
+      removeImage();
+      isLoading = false;
+      document.getElementById('sendBtn').disabled = false;
+    }
+
+    async function clearHistory() {
+      await fetch('/api/clear/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ thread_id: threadId })
+      });
+
+      threadId = 'thread_' + Date.now();
+
+      document.getElementById('messages').innerHTML = `
+        <div id="welcome" class="flex flex-col items-center justify-center h-full gap-3 text-[#8b949e]">
+          <div class="text-5xl">🥗</div>
+          <h2 class="syne text-2xl text-[#e6edf3]">Nutrition AI Agent</h2>
+          <p class="text-sm text-center max-w-sm leading-relaxed">Describe your meal, upload a food photo, or ask about nutrition.</p>
+          <div class="flex flex-wrap gap-2 justify-center mt-2">
+            <div onclick="sendQuick('I had rice with grilled chicken and salad for lunch')" class="px-4 py-2 bg-[#21262d] border border-[#30363d] rounded-full text-xs cursor-pointer hover:border-[#3fb950] hover:text-[#e6edf3] transition-all">🍚 Rice & Chicken</div>
+            <div onclick="sendQuick('Is pizza healthy?')" class="px-4 py-2 bg-[#21262d] border border-[#30363d] rounded-full text-xs cursor-pointer hover:border-[#3fb950] hover:text-[#e6edf3] transition-all">🍕 Is pizza healthy?</div>
+          </div>
+        </div>
+      `;
+    }
+  </script>
+
+</body>
+</html>
